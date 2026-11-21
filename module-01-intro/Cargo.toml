@@ -19,3 +19,4 @@ gloo-net = { workspace = true }
 # Serialization support for client-side examples.
 serde = { workspace = true }
 serde_json = { workspace = true }
+chrono.workspace = true

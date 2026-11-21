@@ -10,6 +10,7 @@
 //! matters in a Leptos application.
 
 use leptos::prelude::*;
+use chrono::{Datelike, Local};
 
 // ============================================================================
 // LESSON 1: Bootstrapping The Browser Module
@@ -88,6 +89,8 @@ fn ClickCounter() -> impl IntoView {
     let label = move || {
         if count.get() == 1 {
             "1 click".to_string()
+        } else if count.get() == 0 {
+            "No clicks yet".to_string()
         } else {
             format!("{} clicks", count.get())
         }
@@ -98,18 +101,42 @@ fn ClickCounter() -> impl IntoView {
             <h3 style="margin: 0 0 8px;">"Click Counter (your first signal)"</h3>
             <p style="margin: 0 0 8px;">{label}</p>
             <button
+                style="padding: 8px 16px; background: #ed823a; color: white; border: none; border-radius: 6px; cursor: pointer; margin-right: 8px;"
+                on:click=move |_| set_count.update(|n| *n -= 1)
+            >
+                "Decrement"
+            </button>
+            <button
                 style="padding: 8px 16px; background: #7c3aed; color: white; border: none; border-radius: 6px; cursor: pointer; margin-right: 8px;"
                 on:click=move |_| set_count.update(|n| *n += 1)
             >
-                "Click me"
+                "Increment"
+            </button>
+            <button
+                style="padding: 8px 16px; background: #3aed61; color: white; border: none; border-radius: 6px; cursor: pointer; margin-right: 8px;"
+                on:click=move |_| set_count.update(|n| *n *= 2)
+            >
+                "Double"
             </button>
             <button
                 style="padding: 8px 16px; background: #6b7280; color: white; border: none; border-radius: 6px; cursor: pointer;"
                 on:click=move |_| set_count.set(0)
-            >
+            > 
                 "Reset"
             </button>
         </div>
+    }
+}
+#[component]
+fn MyFooter(
+      #[prop(into)] name: String,
+      #[prop(into)] current_year: String,
+ ) -> impl IntoView {
+ view! {
+        <div style="padding: 1rem; background: #e8fefb; border-radius: 8px; margin: 8px 0; border-left: 4px solid #2a08ea;">
+            <h2 style="margin: 0 0 4px;">{format!("Name: {name}")}</h2>           
+       <p style="margin: 0; color: #555;">{format!("Current Year: {current_year}")}</p> 
+            </div>
     }
 }
 
@@ -125,7 +152,11 @@ fn App() -> impl IntoView {
         "Type-safe server functions".to_string(),
         "Compiles to optimized WASM".to_string(),
         "Works with the Rust ecosystem".to_string(),
+        "Makes coding fun".to_string(),
     ];
+
+    let name = "Mike Jay";
+    let current_year = Local::now().year().to_string();
 
     view! {
         <main style="max-width: 720px; margin: 2rem auto; padding: 0 1rem; font-family: system-ui, sans-serif;">
@@ -134,11 +165,12 @@ fn App() -> impl IntoView {
             </h1>
             <HelloWorld/>
             <Welcome
-                name="Aarambh Dev Hub"
+                name=name
                 subtitle="Learning Leptos 0.8 from zero to production".to_string()
             />
             <FeatureList features=features/>
             <ClickCounter/>
+            <MyFooter name=name current_year=current_year />
         </main>
     }
 }
