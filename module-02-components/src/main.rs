@@ -30,6 +30,7 @@ enum ButtonVariant {
     Secondary,
     Danger,
     Ghost,
+    Success,
 }
 
 // ============================================================================
@@ -52,6 +53,7 @@ fn Button(
         ButtonVariant::Secondary => ("#6b7280", "white"),
         ButtonVariant::Danger => ("#dc2626", "white"),
         ButtonVariant::Ghost => ("transparent", "#374151"),
+        ButtonVariant::Success => ("limegreen", "white"),
     };
     let style = format!(
         "padding: 8px 16px; background: {bg}; color: {text_color}; border: 1px solid {bg}; \
@@ -101,6 +103,7 @@ enum BadgeColor {
     Yellow,
     Red,
     Gray,
+    Purple
 }
 
 /// Explains the `badge` step in this lesson.
@@ -118,6 +121,7 @@ fn Badge(
         BadgeColor::Yellow => ("#fef9c3", "#854d0e"),
         BadgeColor::Red => ("#fee2e2", "#991b1b"),
         BadgeColor::Gray => ("#f3f4f6", "#374151"),
+        BadgeColor::Purple => ("#c4b8e7", "#871F78"),
     };
 
     view! {
@@ -130,12 +134,46 @@ fn Badge(
     }
 }
 
+#[derive(Clone)]
+enum TagColor {
+    Red,
+    Green,
+    Blue
+}
+
+#[component]
+fn Tag (
+    #[prop(into)] text: String,
+    #[prop(default = TagColor::Blue)] color: TagColor,
+    #[prop(default = true)] dismissible: bool,
+) -> impl IntoView {
+    let (dismissed, set_dismissed) = signal(false);
+    let (bg, fg) = match &color {
+        TagColor::Blue => ("#dbeafe", "#1e40af"),
+        TagColor::Green => ("#dcfce7", "#166534"),      
+        TagColor::Red => ("#fee2e2", "#991b1b"),       
+    };
+
+    view! {
+        <Show when=move || !dismissed.get()>
+            <span style=format!(
+                "display: inline-block; padding: 2px 8px; border-radius: 999px; \
+                background: {bg}; color: {fg}; font-size: 0.78rem; font-weight: 500; margin: 2px;"
+            )>
+                {text}
+            </span>         
+        </Show>
+    }
+}
+
+
 #[derive(Clone, PartialEq)]
 enum AlertType {
     Info,
     Success,
     Warning,
     Error,
+    Happy,
 }
 
 /// Explains the `alert` step in this lesson.
@@ -154,6 +192,7 @@ fn Alert(
         AlertType::Success => ("#22c55e", "#f0fdf4", "ok"),
         AlertType::Warning => ("#f59e0b", "#fffbeb", "!"),
         AlertType::Error => ("#ef4444", "#fef2f2", "x"),
+        AlertType::Happy => ("#f03bf6", "#ffd1df", "\u{263A}"),
     };
 
     view! {
@@ -245,6 +284,7 @@ fn App() -> impl IntoView {
                 <Button label="Danger" variant=ButtonVariant::Danger/>
                 <Button label="Ghost" variant=ButtonVariant::Ghost/>
                 <Button label="Disabled" disabled=true/>
+                <Button label="Success" variant=ButtonVariant::Success/>
                 <p style="margin: 8px 0 0;">{move || format!("Total primary clicks: {}", clicks.get())}</p>
             </Card>
             <Card title="Badge component" subtitle="Color-coded status labels".to_string()>
@@ -253,12 +293,19 @@ fn App() -> impl IntoView {
                 <Badge text="Warning" color=BadgeColor::Yellow/>
                 <Badge text="Failed" color=BadgeColor::Red/>
                 <Badge text="Draft" color=BadgeColor::Gray/>
+                <Badge text="Rain" color=BadgeColor::Purple/>
+            </Card>          
+            <Card title="Tag component" subtitle="Color-coded status labels with close button".to_string()>
+                <Tag text="I got the blues" color=TagColor::Blue/>
+                <Tag text="All systems go" color=TagColor::Green/>
+                <Tag text="Danger Will Robinson" color=TagColor::Red/>
             </Card>
             <Card title="Alert component" subtitle="Dismissible and non-dismissible".to_string()>
-                <Alert message="Informational message." alert_type=AlertType::Info/>
+                <Alert message="Informational message." alert_type=AlertType::Info dismissible=true/>
                 <Alert message="Operation succeeded!" alert_type=AlertType::Success dismissible=true/>
                 <Alert message="This is a warning." alert_type=AlertType::Warning dismissible=true/>
                 <Alert message="An error occurred." alert_type=AlertType::Error/>
+                <Alert message="Happy Day." alert_type=AlertType::Happy/>
             </Card>
             <Card title="Avatar component" subtitle="Initials fallback, three sizes".to_string()>
                 <Avatar name="Darshan Vichhi" size=AvatarSize::Sm/>
