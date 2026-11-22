@@ -285,12 +285,16 @@ fn Avatar(
 #[component]
 fn App() -> impl IntoView {
     let (clicks, set_clicks) = signal(0_u32);
-
+    let mut avatars = Vec::new();
+    avatars.push(String::from("Alice Beauty"));
     view! {
         <main style="max-width: 720px; margin: 2rem auto; padding: 0 1rem; font-family: system-ui, sans-serif;">
             <h1 style="border-bottom: 2px solid #e2e8f0; padding-bottom: 0.5rem;">
                 "Module 02 - Components"
             </h1>
+            <Card title="Avatar list" subtitle="List using iter map".to_string()>
+                <Avatar name=avatars[0].clone()/>
+            </Card>
             <Card title="Button showcase" subtitle="All four variants".to_string()>
                 <Button label="Primary" on_click=Callback::new(move |_| set_clicks.update(|n| *n += 1))/>
                 <Button label="Secondary" variant=ButtonVariant::Secondary/>
