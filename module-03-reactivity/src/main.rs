@@ -62,6 +62,7 @@ fn Counter() -> impl IntoView {
 fn TemperatureConverter() -> impl IntoView {
     let (celsius, set_celsius) = signal(0.0_f64);
     let fahrenheit = move || celsius.get() * 9.0 / 5.0 + 32.0;
+    let kelvin = move || celsius.get() + 273.15;
 
     view! {
         <section style="padding: 1rem; border: 1px solid #e2e8f0; border-radius: 8px; margin: 8px 0;">
@@ -90,6 +91,20 @@ fn TemperatureConverter() -> impl IntoView {
                         on:input:target=move |event| {
                             if let Ok(value) = event.target().value().parse::<f64>() {
                                 set_celsius.set((value - 32.0) * 5.0 / 9.0);
+                            }
+                        }
+                    />
+                </label>
+                <span>"="</span>
+                <label>
+                    "Kelvin: "
+                    <input
+                        type="number"
+                        style="width: 80px; padding: 4px;"
+                        prop:value=move || format!("{:.2}", kelvin())
+                        on:input:target=move |event| {
+                            if let Ok(value) = event.target().value().parse::<f64>() {
+                                set_celsius.set(value - 273.15);
                             }
                         }
                     />
