@@ -155,21 +155,28 @@ fn Tag (
     };
 
     view! {
-            <div style=format!(
-                "display: inline-flex"
-            )>
-                <p style=format!("; padding: 8px; border-radius: 999px; \
-                background: {bg}; color: {fg}; font-size: 0.78rem; font-weight: 500; margin: 2px;")
-                >{text}</p>
-                {dismissible.then(|| view! {
-                    <button
-                        on:click=move |_| set_dismissed.set(true)
-                        style=format!("margin: 8px; background: {bg}; color: {fg}; border: none; cursor: pointer; font-size: 1rem; color: #6b7280;")
-                    >
-                        "\u{2297}"
-                    </button>
-                })}
-            </div>
+        <span style="display: inline-flex;">
+            <Show when=move || !dismissed.get()>
+                <div style="display: inline-flex; align-items: center;">
+                    <p style=format!(
+                        "padding: 8px; border-radius: 999px; background: {bg}; color: {fg}; font-size: 0.78rem; font-weight: 500; margin: 2px;"
+                    )>
+                        {text.clone()}
+                    </p>
+                    {dismissible.then(|| view! {
+                        <button
+                            type="button"
+                            on:click=move |_| set_dismissed.set(true)
+                            style=format!(
+                                "margin: 8px; background: {bg}; color: #6b7280; border: none; cursor: pointer; font-size: 1rem;"
+                            )
+                        >
+                            "\u{2297}"
+                        </button>
+                    })}
+                </div>
+            </Show>
+        </span>
     }
 }
 
