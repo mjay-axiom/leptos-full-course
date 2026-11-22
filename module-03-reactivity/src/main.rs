@@ -124,8 +124,15 @@ fn WordCounter() -> impl IntoView {
     let word_count = Memo::new(move |_| text.get().split_whitespace().count());
     let char_count = Memo::new(move |_| text.get().chars().count());
     let unique_words = Memo::new(move |_| {
-        let current = text.get();
-        let mut words: Vec<&str> = current.split_whitespace().collect();
+        let current = text.get();            
+        let mut words: Vec<String> = current
+            .split_whitespace()
+            .map(|word| {
+                word.trim_matches(|c: char| c.is_ascii_punctuation())
+                    .to_lowercase()
+            })
+            .filter(|word| !word.is_empty())
+            .collect();
         words.sort_unstable();
         words.dedup();
         words.len()
