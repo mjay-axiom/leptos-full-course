@@ -155,14 +155,12 @@ fn Tag (
     };
 
     view! {
-        <Show when=move || !dismissed.get()>
             <span style=format!(
                 "display: inline-block; padding: 2px 8px; border-radius: 999px; \
                 background: {bg}; color: {fg}; font-size: 0.78rem; font-weight: 500; margin: 2px;"
             )>
                 {text}
-            </span>         
-        </Show>
+            </span>
     }
 }
 
