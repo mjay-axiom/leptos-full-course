@@ -293,7 +293,11 @@ fn App() -> impl IntoView {
                 "Module 02 - Components"
             </h1>
             <Card title="Avatar list" subtitle="List using iter map".to_string()>
-                <Avatar name=avatars[0].clone()/>
+                 {avatars
+                     .iter()
+                     .map(|av| view! { <Avatar name=av/> })
+                     .collect_view()
+                 }
             </Card>
             <Card title="Button showcase" subtitle="All four variants".to_string()>
                 <Button label="Primary" on_click=Callback::new(move |_| set_clicks.update(|n| *n += 1))/>
