@@ -286,7 +286,9 @@ fn Avatar(
 fn App() -> impl IntoView {
     let (clicks, set_clicks) = signal(0_u32);
     let mut avatars = Vec::new();
-    avatars.push(String::from("Alice Beauty"));
+    avatars.push((String::from("Alice Beauty"), AvatarSize::Sm));
+    avatars.push((String::from("Bob Cool"), AvatarSize::Md));
+    avatars.push((String::from("Cathy Dandy"), AvatarSize::Lg));
     view! {
         <main style="max-width: 720px; margin: 2rem auto; padding: 0 1rem; font-family: system-ui, sans-serif;">
             <h1 style="border-bottom: 2px solid #e2e8f0; padding-bottom: 0.5rem;">
@@ -295,7 +297,7 @@ fn App() -> impl IntoView {
             <Card title="Avatar list" subtitle="List using iter map".to_string()>
                  {avatars
                      .iter()
-                     .map(|av| view! { <Avatar name=av/> })
+                     .map(|av| view! { <Avatar name=av.0.clone() size=av.1.clone()/> })
                      .collect_view()
                  }
             </Card>
