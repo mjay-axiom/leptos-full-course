@@ -168,7 +168,7 @@ fn Tag (
                             type="button"
                             on:click=move |_| set_dismissed.set(true)
                             style=format!(
-                                "margin: 8px; background: {bg}; color: #6b7280; border: none; cursor: pointer; font-size: 1rem;"
+                                "margin: 8px; background: {bg}; color: #6b7280; border-radius: 999px; border: none; cursor: pointer; font-size: 1rem;"
                             )
                         >
                             "\u{2297}"
@@ -179,7 +179,6 @@ fn Tag (
         </span>
     }
 }
-
 
 #[derive(Clone, PartialEq)]
 enum AlertType {
