@@ -155,12 +155,20 @@ fn Tag (
     };
 
     view! {
-            <span style=format!(
-                "display: inline-block; padding: 2px 8px; border-radius: 999px; \
+            <div style=format!(
+                "display: inline-flex; padding: 2px 8px; border-radius: 999px; \
                 background: {bg}; color: {fg}; font-size: 0.78rem; font-weight: 500; margin: 2px;"
             )>
-                {text}
-            </span>
+                <p>{text}</p>
+                {dismissible.then(|| view! {
+                    <button
+                        on:click=move |_| set_dismissed.set(true)
+                        style="background: none; border: none; cursor: pointer; font-size: 1rem; color: #6b7280;"
+                    >
+                        "\u{2297}"
+                    </button>
+                })}
+            </div>
     }
 }
 
