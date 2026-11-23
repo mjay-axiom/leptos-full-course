@@ -247,6 +247,48 @@ fn RwSignalDemo() -> impl IntoView {
     }
 }
 
+#[component]
+fn TodoCounter() -> impl IntoView {
+    let (todos, set_todos) = signal(vec![
+        (String::from("blue"), false),
+        (String::from("green"), false),
+        (String::from("yellow"), false),
+        (String::from("orange"), false),
+        (String::from("purple"), false)
+    ]);
+
+    view! {
+          <section style="padding: 1rem; border: 1px solid #e2e8f0; border-radius: 8px; margin: 8px 0;">
+            <h3>"To Do Counter"</h3>
+            <p>"Counter: " <strong>"brace counter brace"</strong></p>
+            <ul>
+               {move || {
+    todos
+        .get()
+        .into_iter() // Takes ownership instead of borrowing
+        .map(|(name, done)| {
+            view! {
+                <li style=format!("background: {}", name.clone())>
+                    <span>"Name: " {name.clone()} " Done: " {done}</span>
+                    <button on:click=move |_| {
+                       let value = name.clone();
+                       set_todos.update(|v| {
+                           if let Some(tuple) = v.iter_mut().find(|item| item.0 == value.clone()) {
+                               tuple.1 = !tuple.1;
+                           }
+                        });
+                    }>" X"</button>
+                </li>
+            }
+        })
+        .collect_view() // Evaluates the iterator immediately
+}}
+
+            </ul>
+         </section>
+    }
+}
+
 /// Explains the `app` step in this lesson.
 ///
 /// What it does: renders the `App` component for one focused part of the lesson UI.
@@ -256,6 +298,7 @@ fn App() -> impl IntoView {
     view! {
         <main style="max-width: 720px; margin: 2rem auto; padding: 0 1rem; font-family: system-ui, sans-serif;">
             <h1 style="border-bottom: 2px solid #e2e8f0; padding-bottom: 0.5rem;">"Module 03 - Reactivity"</h1>
+            <TodoCounter/>
             <Counter/>
             <TemperatureConverter/>
             <WordCounter/>
