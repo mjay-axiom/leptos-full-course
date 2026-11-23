@@ -258,34 +258,27 @@ fn TodoCounter() -> impl IntoView {
     ]);
 
     view! {
-          <section style="padding: 1rem; border: 1px solid #e2e8f0; border-radius: 8px; margin: 8px 0;">
+        <section style="padding: 1rem; border: 1px solid #e2e8f0; border-radius: 8px; margin: 8px 0;">
             <h3>"To Do Counter"</h3>
             <p>"Counter: " <strong>"brace counter brace"</strong></p>
             <ul>
-               {move || {
-    todos
-        .get()
-        .into_iter() // Takes ownership instead of borrowing
-        .map(|(name, done)| {
-            view! {
-                <li style=format!("background: {}", name.clone())>
-                    <span>"Name: " {name.clone()} " Done: " {done}</span>
-                    <button on:click=move |_| {
-                       let value = name.clone();
-                       set_todos.update(|v| {
-                           if let Some(tuple) = v.iter_mut().find(|item| item.0 == value.clone()) {
-                               tuple.1 = !tuple.1;
-                           }
-                        });
-                    }>" X"</button>
-                </li>
-            }
-        })
-        .collect_view() // Evaluates the iterator immediately
-}}
-
+                {
+                    move || {
+                        todos
+                            .get()
+                            .into_iter()  // Takes ownership instead of borrowing
+                            .map(|(name, done)| {
+                                view! {
+                                    <li style=format!("background: {}", name.clone())>
+                                        <span>"Name: " {name.clone()} " Done: " {done}</span>
+                                    </li>
+                                }
+                            })
+                            .collect_view() // Evaluates the iterator immediately
+                    }
+                }
             </ul>
-         </section>
+        </section>
     }
 }
 
