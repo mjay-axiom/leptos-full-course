@@ -273,6 +273,16 @@ fn TodoCounter() -> impl IntoView {
                                         <span>"Name: " {name.clone()} " Done: " {done}</span>
                                         <button
                                             style="margin: 3px;"
+                                            on:click={
+                                                let value = name.clone();
+                                                move |_| {
+                                                    set_todos.update(|v| {
+                                                        if let Some(t) = v.iter_mut().find(|i| i.0 == value.clone()) {
+                                                            t.1 = !t.1;
+                                                        }
+                                                    });
+                                                }
+                                            }
                                         >
                                             " X"
                                         </button>
