@@ -269,8 +269,13 @@ fn TodoCounter() -> impl IntoView {
                             .into_iter()  // Takes ownership instead of borrowing
                             .map(|(name, done)| {
                                 view! {
-                                    <li style=format!("background: {}", name.clone())>
+                                    <li style=move || format!("background: {}", name.clone())>
                                         <span>"Name: " {name.clone()} " Done: " {done}</span>
+                                        <button
+                                            style="margin: 3px;"
+                                        >
+                                            " X"
+                                        </button>
                                     </li>
                                 }
                             })
