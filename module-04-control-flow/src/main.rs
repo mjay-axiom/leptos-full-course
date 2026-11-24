@@ -81,6 +81,7 @@ fn LoginGate() -> impl IntoView {
 struct Todo {
     id: u64,
     title: String,
+    done: bool,
 }
 
 /// Explains the `todo list` step in this lesson.
@@ -94,10 +95,12 @@ fn TodoList() -> impl IntoView {
         Todo {
             id: 1,
             title: "Render a keyed list".into(),
+            done: false,
         },
         Todo {
             id: 2,
             title: "Delete one row without rebuilding the rest".into(),
+            done: false,
         },
     ]);
 
@@ -112,7 +115,8 @@ fn TodoList() -> impl IntoView {
         }
         let id = next_id.get();
         next_id.set(id + 1);
-        todos.update(|items| items.push(Todo { id, title }));
+        let done = false;
+        todos.update(|items| items.push(Todo { id, title, done }));
         draft.set(String::new());
     };
 
@@ -138,7 +142,7 @@ fn TodoList() -> impl IntoView {
                         let id = todo.id;
                         view! {
                             <li class="row between">
-                                <span><code>{format!("#{}", todo.id)}</code> " " {todo.title}</span>
+                                <span><code>{format!("#{}", todo.id)}</code> " " {todo.title} " Done: " {todo.done} </span>
                                 <button class="danger" on:click=move |_| {
                                     todos.update(|items| items.retain(|item| item.id != id));
                                 }>"Delete"</button>
