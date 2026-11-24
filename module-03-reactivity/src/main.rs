@@ -258,13 +258,15 @@ fn TodoCounter() -> impl IntoView {
     ]);
 
     let todos_count = Memo::new(move |_| todos.get().len());
-//    let todos_pending = Memo::new(move |_| todos.get().iter().filter(|i| i.1 == false)).len();
-//  <p>"Pending Todos: " <strong>{todos_pending}</strong></p>
+    let todos_pending = Memo::new(move |_| {
+        todos.with(|i| i.iter().filter(|x| !x.1).count())
+    });
 
     view! {
         <section style="padding: 1rem; border: 1px solid #e2e8f0; border-radius: 8px; margin: 8px 0;">
             <h3>"To Do Counter"</h3>
             <p>"Total Todos: " <strong>{todos_count}</strong></p>
+            <p>"Pending Todos: " <strong>{todos_pending}</strong></p>
             <ul>
                 {
                     move || {
