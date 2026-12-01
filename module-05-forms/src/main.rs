@@ -41,11 +41,14 @@ fn LiveTextInput() -> impl IntoView {
     view! {
         <section class="panel">
             <h2>"Controlled Text Input"</h2>
-            <input
-                placeholder="Type a preview"
-                prop:value=text
-                on:input:target=move |event| text.set(event.target().value())
-            />
+            <div class="input-row">
+                <input
+                    placeholder="Type a preview"
+                    prop:value=text
+                    on:input:target=move |event| text.set(event.target().value())
+                />
+                <button on:click=move |_| text.set(String::new())>"Clear"</button>
+            </div>
             <p>"Characters: " <strong>{chars}</strong></p>
             <p class="preview">{move || if text.read().is_empty() { "Preview appears here".into() } else { text.get() }}</p>
         </section>
