@@ -273,6 +273,14 @@ fn SafeDivider() -> impl IntoView {
     let b = RwSignal::new(2.0_f64);
     let result = RwSignal::new(Ok::<f64, DivideError>(5.0));
 
+    let error_msg = move || {
+        if b.get() == 0.0 {
+            Some("Value cannot be zero.")
+        } else {
+            None
+        }
+    };
+
     view! {
         <section class="panel">
             <h2>"SafeDivider - ErrorBoundary"</h2>
@@ -304,6 +312,9 @@ fn SafeDivider() -> impl IntoView {
                     }
                 }>"Divide"</button>
             </div>
+            {move || error_msg().map(|msg| view! {
+                <p style="color: red; margin-top: 4px;">{msg}</p>
+            })}
             <ErrorBoundary fallback=|errors| view! {
                 <div class="error">
                     <strong>"Caught error"</strong>
