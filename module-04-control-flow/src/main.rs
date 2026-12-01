@@ -189,6 +189,7 @@ enum Tab {
     Overview,
     Code,
     Docs,
+    Compiler
 }
 
 /// Explains the `tab panel` step in this lesson.
@@ -213,11 +214,13 @@ fn TabPanel() -> impl IntoView {
                 <button class=move || button_class(Tab::Overview) on:click=move |_| tab.set(Tab::Overview)>"Overview"</button>
                 <button class=move || button_class(Tab::Code) on:click=move |_| tab.set(Tab::Code)>"Code"</button>
                 <button class=move || button_class(Tab::Docs) on:click=move |_| tab.set(Tab::Docs)>"Docs"</button>
+                <button class=move || button_class(Tab::Compiler) on:click=move |_| tab.set(Tab::Compiler)>"Compiler"</button>
             </div>
             {move || match tab.get() {
                 Tab::Overview => view! { <p>"Control flow in Leptos composes normal Rust with reactive views."</p> }.into_any(),
                 Tab::Code => view! { <pre>"move || if signal.get() { view! { ... } } else { view! { ... } }"</pre> }.into_any(),
                 Tab::Docs => view! { <p>"Use <Show/> for simple branches and <For/> for keyed dynamic collections."</p> }.into_any(),
+                Tab::Compiler => view! { <p>"Let the compiler be your enum guide with match."</p> }.into_any(),
             }}
         </section>
     }
