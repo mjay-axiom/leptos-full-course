@@ -140,9 +140,29 @@ fn TodoList() -> impl IntoView {
                     key=|todo| todo.id
                     children=move |todo| {
                         let id = todo.id;
+                        let is_done = move || {
+                            todos.with(|list| {
+                                list.iter()
+                                    .find(|item| item.id == id)
+                                    .map(|item| item.done)
+                                    .unwrap_or(false)
+                            })
+                        };
                         view! {
                             <li class="row between">
-                                <span><code>{format!("#{}", todo.id)}</code> " " {todo.title} " Done: " {todo.done} </span>
+                                <span><code>{format!("#{}", todo.id)}</code> " " {todo.title} " Done: " {is_done} </span>
+                                <button
+                                    style="margin: 3px;"
+                                    on:click=move |_| {
+                                        todos.update(|v| {
+                                            if let Some(t) = v.iter_mut().find(|i| i.id == id) {
+                                                t.done = !t.done;
+                                            }
+                                        });
+                                    }
+                                >
+                                    " X"
+                                </button>
                                 <button class="danger" on:click=move |_| {
                                     todos.update(|items| items.retain(|item| item.id != id));
                                 }>"Delete"</button>
