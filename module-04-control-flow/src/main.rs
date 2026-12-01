@@ -134,6 +134,9 @@ fn TodoList() -> impl IntoView {
                 />
                 <button type="submit">"Add"</button>
             </form>
+            <button class="danger" style="margin: 1rem;" on:click=move |_| {
+                                    todos.update(|items| items.retain(|item| item.done == false));
+                                }>"Clear Completed"</button>
             <ul class="list">
                 <For
                     each=move || todos.get()
