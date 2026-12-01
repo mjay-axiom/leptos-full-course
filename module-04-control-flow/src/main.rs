@@ -103,6 +103,7 @@ fn TodoList() -> impl IntoView {
             done: false,
         },
     ]);
+    let has_todos = Memo::new(move |_| todos.read().len() > 0);
 
     // Keys must be unique and stable, so ids come from a counter that only ever goes up.
     // (Using `items.len() + 1` would reuse an id after a delete, and `<For/>` would skip the new row.)
@@ -134,46 +135,51 @@ fn TodoList() -> impl IntoView {
                 />
                 <button type="submit">"Add"</button>
             </form>
-            <button class="danger" style="margin: 1rem;" on:click=move |_| {
-                                    todos.update(|items| items.retain(|item| item.done == false));
-                                }>"Clear Completed"</button>
-            <ul class="list">
-                <For
-                    each=move || todos.get()
-                    key=|todo| todo.id
-                    children=move |todo| {
-                        let id = todo.id;
-                        let is_done = move || {
-                            todos.with(|list| {
-                                list.iter()
-                                    .find(|item| item.id == id)
-                                    .map(|item| item.done)
-                                    .unwrap_or(false)
-                            })
-                        };
-                        view! {
-                            <li class="row between">
-                                <span><code>{format!("#{}", todo.id)}</code> " " {todo.title} " Done: " {is_done} </span>
-                                <button
-                                    style="margin: 3px;"
-                                    on:click=move |_| {
-                                        todos.update(|v| {
-                                            if let Some(t) = v.iter_mut().find(|i| i.id == id) {
-                                                t.done = !t.done;
-                                            }
-                                        });
-                                    }
-                                >
-                                    " X"
-                                </button>
-                                <button class="danger" on:click=move |_| {
-                                    todos.update(|items| items.retain(|item| item.id != id));
-                                }>"Delete"</button>
-                            </li>
+            <Show
+                when=move || has_todos.get()
+                fallback=|| view! { <h3>"nothing to do, enjoy your chai"</h3>}
+            >
+                <button class="danger" style="margin: 1rem;" on:click=move |_| {
+                                        todos.update(|items| items.retain(|item| item.done == false));
+                                    }>"Clear Completed"</button>
+                <ul class="list">
+                    <For
+                        each=move || todos.get()
+                        key=|todo| todo.id
+                        children=move |todo| {
+                            let id = todo.id;
+                            let is_done = move || {
+                                todos.with(|list| {
+                                    list.iter()
+                                        .find(|item| item.id == id)
+                                        .map(|item| item.done)
+                                        .unwrap_or(false)
+                                })
+                            };
+                            view! {
+                                <li class="row between">
+                                    <span><code>{format!("#{}", todo.id)}</code> " " {todo.title} " Done: " {is_done} </span>
+                                    <button
+                                        style="margin: 3px;"
+                                        on:click=move |_| {
+                                            todos.update(|v| {
+                                                if let Some(t) = v.iter_mut().find(|i| i.id == id) {
+                                                    t.done = !t.done;
+                                                }
+                                            });
+                                        }
+                                    >
+                                        " X"
+                                    </button>
+                                    <button class="danger" on:click=move |_| {
+                                        todos.update(|items| items.retain(|item| item.id != id));
+                                    }>"Delete"</button>
+                                </li>
+                            }
                         }
-                    }
-                />
-            </ul>
+                    />
+                </ul>
+            </Show>
         </section>
     }
 }
