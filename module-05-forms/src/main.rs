@@ -133,7 +133,7 @@ fn PreferenceForm() -> impl IntoView {
                                 prop:checked=move || density.get() == choice
                                 on:change=move |_| density.set(choice.to_string())
                             />
-                            {format!(" {choice}")}
+                            {format!(" {}", choice.to_uppercase())}
                         </label>
                     }).collect_view()}
                 </fieldset>
@@ -152,7 +152,7 @@ fn PreferenceForm() -> impl IntoView {
                     email.get(),
                     sms.get(),
                     product.get(),
-                    density.get(),
+                    density.get().to_uppercase(),
                     timezone.get()
                 )}
             </div>
