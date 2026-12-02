@@ -47,7 +47,7 @@ fn LiveTextInput() -> impl IntoView {
                     prop:value=text
                     on:input:target=move |event| text.set(event.target().value())
                 />
-                <button style="background: gray; margin: 1rem; border-color: black;" on:click=move |_| text.set(String::new())>"Clear"</button>
+                <button style="margin: 1rem;" on:click=move |_| text.set(String::new())>"Clear"</button>
             </div>
             <p>"Characters: " <strong>{chars}</strong></p>
             <p class="preview">{move || if text.read().is_empty() { "Preview appears here".into() } else { text.get() }}</p>
