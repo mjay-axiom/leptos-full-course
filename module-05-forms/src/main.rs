@@ -47,7 +47,7 @@ fn LiveTextInput() -> impl IntoView {
                     prop:value=text
                     on:input:target=move |event| text.set(event.target().value())
                 />
-                <button on:click=move |_| text.set(String::new())>"Clear"</button>
+                <button style="background: gray; margin: 1rem; border-color: black;" on:click=move |_| text.set(String::new())>"Clear"</button>
             </div>
             <p>"Characters: " <strong>{chars}</strong></p>
             <p class="preview">{move || if text.read().is_empty() { "Preview appears here".into() } else { text.get() }}</p>
@@ -173,6 +173,12 @@ fn MultiStepForm() -> impl IntoView {
     let confirm = RwSignal::new(String::new());
     let submitted = RwSignal::new(false);
     let progress = move || format!("{}%", (step.get() as u32 - 1) * 50);
+    let is_name_valid = move || name.get().len() > 2;
+    let is_email_valid = move || email.get().len() > 3 && email.get().contains("@");
+    let is_password_valid = move || password.get().len() > 3;
+    let is_confirm_valid = move || password.get() == confirm.get() && confirm.get().len() > 3;
+    let is_disabled_step_1 = move || !(is_name_valid() && is_email_valid());
+    let is_disabled_step_2 = move || !(is_password_valid() && is_confirm_valid());
 
     view! {
         <section class="panel">
@@ -183,7 +189,10 @@ fn MultiStepForm() -> impl IntoView {
                     <div class="stack">
                         <input placeholder="Name" prop:value=name on:input:target=move |event| name.set(event.target().value())/>
                         <input placeholder="Email" prop:value=email on:input:target=move |event| email.set(event.target().value())/>
-                        <button on:click=move |_| step.set(2)>"Next"</button>
+                        <button
+                            disabled=is_disabled_step_1
+                            on:click=move |_| step.set(2)
+                        >"Next"</button>
                     </div>
                 }.into_any()
             } else if step.get() == 2 {
@@ -191,7 +200,13 @@ fn MultiStepForm() -> impl IntoView {
                     <div class="stack">
                         <input type="password" placeholder="Password" prop:value=password on:input:target=move |event| password.set(event.target().value())/>
                         <input type="password" placeholder="Confirm password" prop:value=confirm on:input:target=move |event| confirm.set(event.target().value())/>
-                        <div class="row"><button on:click=move |_| step.set(1)>"Back"</button><button on:click=move |_| step.set(3)>"Review"</button></div>
+                        <div class="row">
+                            <button on:click=move |_| step.set(1)>"Back"</button>
+                            <button
+                                disabled=is_disabled_step_2
+                                on:click=move |_| step.set(3)
+                            >"Review"</button>
+                        </div>
                     </div>
                 }.into_any()
             } else {
@@ -265,6 +280,7 @@ main { max-width: 900px; margin: 0 auto; padding: 32px 16px; }
 .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; }
 input, button, select, textarea { font: inherit; padding: 8px 10px; border-radius: 6px; border: 1px solid #b9c1d0; }
 button { background: #1f6feb; color: white; cursor: pointer; border-color: #1f6feb; }
+button:disabled { background: gray; color: white; cursor: pointer; border-color: darkgray; }
 label { display: grid; gap: 4px; margin: 4px 0; }
 fieldset label { display: block; }
 .preview, .summary { background: #f8fafc; border-radius: 6px; padding: 10px; }
