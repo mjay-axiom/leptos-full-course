@@ -55,6 +55,13 @@ fn LiveTextInput() -> impl IntoView {
     }
 }
 
+#[derive(Clone, Copy, PartialEq)]
+enum PasswordStrength {
+    Weak,
+    Medium,
+    Strong
+}
+
 /// Explains the `login form` step in this lesson.
 ///
 /// What it does: renders the `LoginForm` component for one focused part of the lesson UI.
@@ -66,6 +73,15 @@ fn LoginForm() -> impl IntoView {
     let email_error = RwSignal::new(String::new());
     let password_error = RwSignal::new(String::new());
     let success = RwSignal::new(String::new());
+    let password_strength = move || {
+        if password.get().len() > 8 {
+            PasswordStrength::Strong
+        } else if password.get().len() > 4 {
+            PasswordStrength::Medium
+        } else {
+            PasswordStrength::Weak
+        }
+    };
 
     view! {
         <section class="panel">
@@ -92,6 +108,11 @@ fn LoginForm() -> impl IntoView {
                 <label>"Email" <input prop:value=email on:input:target=move |event| email.set(event.target().value())/></label>
                 <small class="error-text">{email_error}</small>
                 <label>"Password" <input type="password" prop:value=password on:input:target=move |event| password.set(event.target().value())/></label>
+                {move || match password_strength() {
+                    PasswordStrength::Strong => view! { <p>"STRONG"</p> }.into_any(),
+                    PasswordStrength::Medium => view! { <p>"MEDIUM"</p> }.into_any(),
+                    PasswordStrength::Weak => view! { <p>"WEAK"</p> }.into_any(),
+                }}
                 <small class="error-text">{password_error}</small>
                 <button type="submit">"Log in"</button>
             </form>
