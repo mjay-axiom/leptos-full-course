@@ -204,6 +204,42 @@ fn MultiStepForm() -> impl IntoView {
     let is_confirm_valid = move || password.get() == confirm.get() && confirm.get().len() > 3;
     let is_disabled_step_1 = move || !(is_name_valid() && is_email_valid());
     let is_disabled_step_2 = move || !(is_password_valid() && is_confirm_valid());
+    let name_error = Memo::new(
+        move |_| {
+            if is_name_valid() {
+                String::new()
+            } else {
+                "Length must be greater than two".to_string()
+            }
+        }
+    );
+    let email_error = Memo::new(
+        move |_| {
+            if is_email_valid() {
+                String::new()
+            } else {
+                "Email must have length greater than three containing @ character".to_string()
+            }
+        }
+    );
+    let password_error = Memo::new(
+        move |_| {
+            if is_password_valid() {
+                String::new()
+            } else {
+               "Password must have length greater than three".to_string() 
+            }
+        }
+    );
+    let confirm_error = Memo::new(
+        move |_| {
+            if is_confirm_valid() {
+                String::new()
+            } else {
+                "Confirm must match password".to_string()
+            }
+        }
+     );
 
     view! {
         <section class="panel">
@@ -213,7 +249,9 @@ fn MultiStepForm() -> impl IntoView {
                 view! {
                     <div class="stack">
                         <input placeholder="Name" prop:value=name on:input:target=move |event| name.set(event.target().value())/>
+                        <small class="error-text">{name_error}</small>
                         <input placeholder="Email" prop:value=email on:input:target=move |event| email.set(event.target().value())/>
+                        <small class="error-text">{email_error}</small>
                         <button
                             disabled=is_disabled_step_1
                             on:click=move |_| step.set(2)
@@ -224,7 +262,9 @@ fn MultiStepForm() -> impl IntoView {
                 view! {
                     <div class="stack">
                         <input type="password" placeholder="Password" prop:value=password on:input:target=move |event| password.set(event.target().value())/>
+                        <small class="error-text">{password_error}</small>
                         <input type="password" placeholder="Confirm password" prop:value=confirm on:input:target=move |event| confirm.set(event.target().value())/>
+                        <small class="error-text">{confirm_error}</small>
                         <div class="row">
                             <button on:click=move |_| step.set(1)>"Back"</button>
                             <button
