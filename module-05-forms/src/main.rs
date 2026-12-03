@@ -73,15 +73,16 @@ fn LoginForm() -> impl IntoView {
     let email_error = RwSignal::new(String::new());
     let password_error = RwSignal::new(String::new());
     let success = RwSignal::new(String::new());
-    let password_strength = move || {
-        if password.get().len() > 8 {
+    let password_strength = Memo::new(move |_| {
+        let len = password.get().len();
+        if len > 6 {
             PasswordStrength::Strong
-        } else if password.get().len() > 4 {
+        } else if len > 3 {
             PasswordStrength::Medium
         } else {
             PasswordStrength::Weak
         }
-    };
+    });
 
     view! {
         <section class="panel">
@@ -108,11 +109,14 @@ fn LoginForm() -> impl IntoView {
                 <label>"Email" <input prop:value=email on:input:target=move |event| email.set(event.target().value())/></label>
                 <small class="error-text">{email_error}</small>
                 <label>"Password" <input type="password" prop:value=password on:input:target=move |event| password.set(event.target().value())/></label>
-                {move || match password_strength() {
-                    PasswordStrength::Strong => view! { <p>"STRONG"</p> }.into_any(),
-                    PasswordStrength::Medium => view! { <p>"MEDIUM"</p> }.into_any(),
-                    PasswordStrength::Weak => view! { <p>"WEAK"</p> }.into_any(),
-                }}
+                <p>
+                    "Password Strength: "
+                    {move || match password_strength.get() {
+                        PasswordStrength::Weak => "Weak",
+                        PasswordStrength::Medium => "Medium",
+                        PasswordStrength::Strong => "Strong",
+                    }}
+                </p>
                 <small class="error-text">{password_error}</small>
                 <button type="submit">"Log in"</button>
             </form>
