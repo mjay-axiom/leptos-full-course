@@ -11,7 +11,8 @@
 
 use leptos::prelude::*;
 use leptos_router::components::{Outlet, ParentRoute, Route, Router, Routes, A};
-use leptos_router::hooks::{use_navigate, use_params_map};
+use leptos_router::hooks::{use_navigate, use_params_map, use_query};
+use leptos_router::params::Params;
 use leptos_router::path;
 
 // ============================================================================
@@ -159,6 +160,39 @@ fn UserListPage() -> impl IntoView {
     }
 }
 
+// hw6.2 search user list
+#[derive(Params, PartialEq, Clone, Debug)]
+struct UserSearchQuery {
+    name: Option<String>,
+    role: Option<String>,
+}
+
+#[component]
+fn UserSearchPage() -> impl IntoView {
+    let query = use_query::<UserSearchQuery>();
+
+    let name_term = move || {
+        query
+            .get()
+            .ok()
+            .and_then(|q| q.name)
+            .unwrap_or_else(|| "None".to_string())
+    };
+
+    let role_term = move || {
+        query
+            .get()
+            .ok()
+            .and_then(|q| q.role)
+            .unwrap_or_else(|| "None".to_string())
+    };
+
+    view! {
+        <p>"Name: " {name_term} " Role: " {role_term} </p>
+    }
+
+}
+
 /// Explains the `user detail page` step in this lesson.
 ///
 /// What it does: renders the `UserDetailPage` component for one focused part of the lesson UI.
@@ -280,6 +314,7 @@ fn App() -> impl IntoView {
                         <Route path=path!("") view=DashboardHome/>
                         <Route path=path!("settings") view=DashboardSettings/>
                     </ParentRoute>
+                    <Route path=path!("/search") view=UserSearchPage/>
                 </Routes>
             </main>
         </Router>
