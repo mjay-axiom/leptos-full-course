@@ -172,6 +172,16 @@ fn UserDetailPage() -> impl IntoView {
         <section class="panel">
             <h2>"User Detail"</h2>
             <p>"User ID: " <strong>{user_id}</strong></p>
+            {move || {
+                if let Some(u) = users().iter().find(|i| i.id == user_id().trim().parse::<u32>().unwrap_or(0)) {
+                    view! {
+                        <p> "Name: " {u.name}</p>
+                        <p>" Role: " {u.role}</p>
+                    }.into_any()
+                } else {
+                    view! { <p>"User ID not found."</p>}.into_any()
+                }
+            }}
             <A href="/users">"Back to users"</A>
         </section>
     }
