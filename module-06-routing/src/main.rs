@@ -87,6 +87,7 @@ fn NavBar() -> impl IntoView {
             <A href="/dashboard">"Dashboard"</A>
             <A href="/dashboard/settings">"Settings"</A>
             <A href="/contact">"Contact"</A>
+            <A href="/users/search">"Search"</A>
         </nav>
     }
 }
@@ -189,6 +190,19 @@ fn UserSearchPage() -> impl IntoView {
 
     view! {
         <p>"Name: " {name_term} " Role: " {role_term} </p>
+        <section class="panel">
+            <h2>"Users"</h2>
+            <ul class="cards">
+                {users().into_iter().map(|user| view! {
+                    <li>
+                        <A href=format!("/users/{}", user.id)>
+                            <strong>{user.name}</strong>
+                            <span>{format!(" - {}", user.role)}</span>
+                        </A>
+                    </li>
+                }).collect_view()}
+            </ul>
+        </section>
     }
 
 }
@@ -309,12 +323,12 @@ fn App() -> impl IntoView {
                     <Route path=path!("/about") view=AboutPage/>
                     <Route path=path!("/contact") view=ContactPage/>
                     <Route path=path!("/users") view=UserListPage/>
+                    <Route path=path!("/users/search") view=UserSearchPage/>
                     <Route path=path!("/users/:id") view=UserDetailPage/>
                     <ParentRoute path=path!("/dashboard") view=DashboardLayout>
                         <Route path=path!("") view=DashboardHome/>
                         <Route path=path!("settings") view=DashboardSettings/>
                     </ParentRoute>
-                    <Route path=path!("/search") view=UserSearchPage/>
                 </Routes>
             </main>
         </Router>
