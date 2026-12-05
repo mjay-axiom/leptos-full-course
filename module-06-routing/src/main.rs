@@ -188,24 +188,26 @@ fn UserSearchPage() -> impl IntoView {
             .unwrap_or_else(|| "None".to_string())
     };
 
-    view! {        
+    view! {
         <section class="panel">
             <h2>"Users"</h2>           
             <ul class="cards">
-                {users()
-                    .into_iter()
-                    .filter(|u| {
-                        u.name.to_lowercase().contains(&name_term().to_lowercase()) ||
-                        u.role.to_lowercase().contains(&role_term().to_lowercase())
-                    })
-                    .map(move |user| view! {
-                    <li>
-                        <A href=format!("/users/{}", user.id)>
-                            <strong>{user.name}</strong>
-                            <span>{format!(" - {}", user.role)}</span>
-                        </A>
-                    </li>
-                }).collect_view()}
+                {move ||{
+                    users()
+                        .into_iter()
+                        .filter(|u| {
+                            u.name.to_lowercase().contains(&name_term().to_lowercase()) ||
+                            u.role.to_lowercase().contains(&role_term().to_lowercase())
+                        })
+                        .map(move |user| view! {
+                        <li>
+                            <A href=format!("/users/{}", user.id)>
+                                <strong>{user.name}</strong>
+                                <span>{format!(" - {}", user.role)}</span>
+                            </A>
+                        </li>
+                    }).collect_view()
+                }}
             </ul>
             <p>"Case insensitive any term search using URL"</p>
             <p>"Name: " <strong>{name_term}</strong></p>
