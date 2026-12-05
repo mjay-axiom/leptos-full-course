@@ -10,7 +10,14 @@
 //! matters in a Leptos application.
 
 use leptos::prelude::*;
-use leptos_router::components::{Outlet, ParentRoute, Route, Router, Routes, A};
+use leptos_router::components::{
+    Outlet,
+    ProtectedRoute,
+    ProtectedParentRoute,
+    Route,
+    Router,
+    Routes,
+    A};
 use leptos_router::hooks::{use_navigate, use_params_map, use_query};
 use leptos_router::params::Params;
 use leptos_router::path;
@@ -328,12 +335,41 @@ fn NotFoundPage() -> impl IntoView {
     }
 }
 
+// hw6.4 login gate
+#[derive(Clone, Copy)]
+pub struct AuthContext {
+    pub is_logged_in: RwSignal<Option<bool>>,
+}
+
+#[component]
+pub fn LoginPage() -> impl IntoView {
+    let auth = expect_context::<AuthContext>();
+    let navigate = leptos_router::hooks::use_navigate();
+
+    let on_login = move |_| {
+        // Update global reactive state
+        auth.is_logged_in.set(Some(true));
+        navigate("/dashboard", Default::default());
+    };
+
+    view! {
+        <button on:click=on_login>"Log In Gate"</button>
+    }
+}
+
 /// Explains the `app` step in this lesson.
 ///
 /// What it does: renders the `App` component for one focused part of the lesson UI.
 /// Why it matters: Keeping this UI section isolated makes the signal, context, action, or routing pattern easier to study.
 #[component]
 fn App() -> impl IntoView {
+
+    let auth = AuthContext {
+        is_logged_in: RwSignal::new(Some(false)),
+    };
+
+    provide_context(auth);
+
     view! {
         <style>{STYLE}</style>
         <Router>
@@ -341,17 +377,47 @@ fn App() -> impl IntoView {
                 <h1>"Module 06 - Routing"</h1>
                 <NavBar/>
                 <Routes fallback=|| view! { <NotFoundPage/> }>
-                    <Route path=path!("/") view=HomePage/>
-                    <Route path=path!("/about") view=AboutPage/>
-                    <Route path=path!("/contact") view=ContactPage/>
-                    <Route path=path!("/users") view=UserListPage/>
-                    <Route path=path!("/users/search") view=UserSearchPage/>
-                    <Route path=path!("/users/:id") view=UserDetailPage/>
-                    <ParentRoute path=path!("/dashboard") view=DashboardLayout>
+                    <ProtectedRoute
+                        path=path!("/")
+                        condition=move || auth.is_logged_in.get()
+                        redirect_path=|| "/login"
+                        view=HomePage/>
+                    <Route path=path!("/login") view=LoginPage />
+                    <ProtectedRoute
+                        path=path!("/about")
+                        condition=move || auth.is_logged_in.get()
+                        redirect_path=|| "/login"
+                        view=AboutPage/>
+                    <ProtectedRoute
+                        path=path!("/contact")
+                        condition=move || auth.is_logged_in.get()
+                        redirect_path=|| "/login"
+                        view=ContactPage/>
+                    <ProtectedRoute
+                        path=path!("/users")
+                        condition=move || auth.is_logged_in.get()
+                        redirect_path=|| "/login"
+                        view=UserListPage/>
+                    <ProtectedRoute
+                        path=path!("/users/search")
+                        condition=move || auth.is_logged_in.get()
+                        redirect_path=|| "/login"
+                        view=UserSearchPage/>
+                    <ProtectedRoute
+                        path=path!("/users/:id")
+                        condition=move || auth.is_logged_in.get()
+                        redirect_path=|| "/login"
+                        view=UserDetailPage/>
+                    <ProtectedParentRoute
+                        path=path!("/dashboard")
+                        condition=move || auth.is_logged_in.get()
+                        redirect_path=|| "/login"
+                        view=DashboardLayout
+                    >
                         <Route path=path!("") view=DashboardHome/>
                         <Route path=path!("settings") view=DashboardSettings/>
                         <Route path=path!("profile") view=DashboardProfile/>
-                    </ParentRoute>
+                    </ProtectedParentRoute>
                 </Routes>
             </main>
         </Router>
