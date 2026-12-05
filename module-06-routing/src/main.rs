@@ -86,6 +86,7 @@ fn NavBar() -> impl IntoView {
             <A href="/users">"Users"</A>
             <A href="/dashboard">"Dashboard"</A>
             <A href="/dashboard/settings">"Settings"</A>
+            <A href="/dashboard/profile">"Profile"</A>
             <A href="/contact">"Contact"</A>
             <A href="/users/search">"Search"</A>
         </nav>
@@ -256,6 +257,7 @@ fn DashboardLayout() -> impl IntoView {
                 <h2>"Dashboard"</h2>
                 <A href="/dashboard" exact=true>"Overview"</A>
                 <A href="/dashboard/settings">"Settings"</A>
+                <A href="/dashboard/profile">"Profile"</A>
             </aside>
             <div class="dashboard-body">
                 <Outlet/>
@@ -274,6 +276,17 @@ fn DashboardHome() -> impl IntoView {
         <div>
             <h3>"Dashboard Home"</h3>
             <p>"Nested index route rendered inside the dashboard layout."</p>
+        </div>
+    }
+}
+
+// hw6.3
+#[component]
+fn DashboardProfile() -> impl IntoView {
+    view! {
+        <div>
+            <h3>"Dashboard Profile"</h3>
+            <p>"Profile details would go here."</p>
         </div>
     }
 }
@@ -337,6 +350,7 @@ fn App() -> impl IntoView {
                     <ParentRoute path=path!("/dashboard") view=DashboardLayout>
                         <Route path=path!("") view=DashboardHome/>
                         <Route path=path!("settings") view=DashboardSettings/>
+                        <Route path=path!("profile") view=DashboardProfile/>
                     </ParentRoute>
                 </Routes>
             </main>
