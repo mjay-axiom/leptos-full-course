@@ -188,21 +188,17 @@ fn UserSearchPage() -> impl IntoView {
             .unwrap_or_else(|| "None".to_string())
     };
 
-    let l_users =
-        users()
-        .into_iter()
-        .filter(|u| {
-            u.name.to_lowercase().contains(&name_term().to_lowercase()) ||
-            u.role.to_lowercase().contains(&role_term().to_lowercase())
-        }); 
-
     view! {        
         <section class="panel">
             <h2>"Users"</h2>           
             <ul class="cards">
-                {l_users
+                {users()
                     .into_iter()
-                    .map(|user| view! {
+                    .filter(|u| {
+                        u.name.to_lowercase().contains(&name_term().to_lowercase()) ||
+                        u.role.to_lowercase().contains(&role_term().to_lowercase())
+                    })
+                    .map(move |user| view! {
                     <li>
                         <A href=format!("/users/{}", user.id)>
                             <strong>{user.name}</strong>
