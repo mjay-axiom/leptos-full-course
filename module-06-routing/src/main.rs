@@ -86,17 +86,23 @@ fn users() -> Vec<User> {
 /// Why it matters: Keeping this UI section isolated makes the signal, context, action, or routing pattern easier to study.
 #[component]
 fn NavBar() -> impl IntoView {
+    let auth = expect_context::<AuthContext>();
     view! {
-        <nav>
-            <A href="/" exact=true>"Home"</A>
-            <A href="/about">"About"</A>
-            <A href="/users">"Users"</A>
-            <A href="/dashboard">"Dashboard"</A>
-            <A href="/dashboard/settings">"Settings"</A>
-            <A href="/dashboard/profile">"Profile"</A>
-            <A href="/contact">"Contact"</A>
-            <A href="/users/search">"Search"</A>
-        </nav>
+        <Show
+            when=move || auth.is_logged_in.get().unwrap_or_default()
+            fallback=|| view! { <h2>"Login Required"</h2> }
+        >
+            <nav>
+                <A href="/" exact=true>"Home"</A>
+                <A href="/about">"About"</A>
+                <A href="/users">"Users"</A>
+                <A href="/dashboard">"Dashboard"</A>
+                <A href="/dashboard/settings">"Settings"</A>
+                <A href="/dashboard/profile">"Profile"</A>
+                <A href="/contact">"Contact"</A>
+                <A href="/users/search">"Search"</A>
+            </nav>
+        </Show>
     }
 }
 
@@ -353,6 +359,7 @@ pub fn LoginPage() -> impl IntoView {
     };
 
     view! {
+        <p>"Using button rather than form to speed up module 6.4 homework"</p>
         <button on:click=on_login>"Log In Gate"</button>
     }
 }
