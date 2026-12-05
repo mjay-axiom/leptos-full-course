@@ -188,12 +188,21 @@ fn UserSearchPage() -> impl IntoView {
             .unwrap_or_else(|| "None".to_string())
     };
 
-    view! {
-        <p>"Name: " {name_term} " Role: " {role_term} </p>
+    let l_users =
+        users()
+        .into_iter()
+        .filter(|u| {
+            u.name.to_lowercase().contains(&name_term().to_lowercase()) ||
+            u.role.to_lowercase().contains(&role_term().to_lowercase())
+        }); 
+
+    view! {        
         <section class="panel">
-            <h2>"Users"</h2>
+            <h2>"Users"</h2>           
             <ul class="cards">
-                {users().into_iter().map(|user| view! {
+                {l_users
+                    .into_iter()
+                    .map(|user| view! {
                     <li>
                         <A href=format!("/users/{}", user.id)>
                             <strong>{user.name}</strong>
@@ -202,9 +211,11 @@ fn UserSearchPage() -> impl IntoView {
                     </li>
                 }).collect_view()}
             </ul>
+            <p>"Case insensitive any term search using URL"</p>
+            <p>"Name: " <strong>{name_term}</strong></p>
+            <p>"Role: " <strong>{role_term}</strong> </p>
         </section>
     }
-
 }
 
 /// Explains the `user detail page` step in this lesson.
